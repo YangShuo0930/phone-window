@@ -1,81 +1,108 @@
 # Phone Window
 
-**Your iPhone in a window on Windows, and Claude can operate it when you ask.**
+**Use your iPhone in a window on Windows, or let Claude use it for you.**
 
 [简体中文](README.zh-CN.md)
 
-Apple's iPhone Mirroring only runs on a Mac. This is a small version for Windows: the phone's screen in a rounded, borderless window that you control with mouse and keyboard. It also comes with a skill for [Claude Code](https://claude.com/claude-code), so you can write "open the weather app on my phone and tell me if it rains tonight" and watch it happen in the window.
+![Three phone windows: entering the passcode, normal use, privacy glass](docs/window.jpg)
 
-> A personal project, tested with **one phone and one computer**: iPhone 15 Pro Max, iOS 27.3, Windows 11. The code was written largely with the help of AI (Claude). Expect rough edges.
+<sub>The windows are the real interface; what is on the phone is drawn for this picture. Left to right: passcode, normal use, privacy glass.</sub>
 
-## What it does
+Apple's iPhone Mirroring only runs on a Mac. This is a small version for Windows: the phone's screen in a rounded window, controlled with your mouse and keyboard.
 
-- Live picture over the cable or Wi-Fi; the window turns when the phone turns
-- Click, drag, scroll, touchpad gestures; the computer's keyboard types on the phone, and with a pinyin keyboard 1, 2, 3 pick a suggestion
-- A lock page: you enter the passcode in the window. It is used once and never saved
-- Frosted glass over the picture for privacy, always on top, real size, larger, smaller
-- Side buttons: lock, volume, silent
-- `phone.cmd`: look, tap, swipe, type from the command line. This is what Claude uses
+It comes with a skill for [Claude Code](https://claude.com/claude-code). Once that is installed you can just say:
 
-## What you need
+> "Open the weather app on my phone. Will it rain tonight?"
 
-| | |
-|---|---|
-| iPhone | **iOS 27 or later** and **Developer Mode** on. The window is laid out for a 1290 × 2796 screen; other sizes are not adapted yet |
-| Computer | Windows 11, [Python 3.12](https://www.python.org/downloads/) 64-bit, "Apple Devices" from the Microsoft Store (for the USB driver) |
-| For Claude | [Claude Code](https://claude.com/claude-code) on the same computer |
+Claude looks at the phone's screen, taps its way through and tells you the answer, while you watch it in the window.
 
-The texts in the window are Chinese for now.
+> [!NOTE]
+> A personal project, written largely with the help of AI (Claude) and tested only with an iPhone 15 Pro Max (iOS 27.3) and one Windows 11 computer.
+
+## Before you start
+
+- [ ] An iPhone with **iOS 27 or later** and a 1290 × 2796 screen (other sizes are not adapted yet)
+- [ ] Windows 11 with [Python 3.12](https://www.python.org/downloads/) 64-bit
+- [ ] "Apple Devices" from the Microsoft Store (it brings the driver for the phone)
+- [ ] A cable, for the first time
 
 ## Set up
 
-Download this repository, open PowerShell in its folder, and:
+**Step 1: Download.** Click the green **Code → Download ZIP** at the top of this page and unpack it to a place where it can stay. Open the folder, right-click an empty spot and choose "Open in Terminal".
 
-**1. Install** (makes a `.venv` in this folder and a Start menu entry)
+**Step 2: Install.** Paste this line, press Enter and wait for `Done.`
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File install.ps1
+powershell -ExecutionPolicy Bypass -File install.ps1 -Skill
 ```
 
-**2. Connect the phone once with the cable**, unlock it, tap *Trust*. If Developer Mode is off: *Settings > Privacy & Security > Developer Mode*. If the switch is not there, this makes it appear:
+It installs what is needed inside this folder, adds "Phone Window" to the Start menu and gives the skill to Claude Code. Without Claude, leave out `-Skill`.
+
+**Step 3: Switch on Developer Mode.** Connect the phone with the cable, unlock it and tap "Trust". On the phone open *Settings > Privacy & Security > Developer Mode* and follow the restart. If the switch is not there, run this first:
 
 ```powershell
 .\.venv\Scripts\pymobiledevice3.exe amfi reveal-developer-mode
 ```
 
-**3. Load Apple's developer image** (again after every restart of the phone)
+**Step 4: Load Apple's developer image.** With the phone unlocked:
 
 ```powershell
 .\.venv\Scripts\pymobiledevice3.exe mounter auto-mount
 ```
 
-**4. Optional: work without the cable.** Do this once with the cable in. It pairs the phone with this computer for Wi-Fi; there is no question on the phone.
+**Step 5 (optional): Go without the cable.** Run this once with the cable in. After that the phone is found whenever both are on the same Wi-Fi.
 
 ```powershell
 .\.venv\Scripts\pymobiledevice3.exe lockdown remotepairing --pair
 ```
 
-**5. Open "Phone Window"** from the Start menu.
+**Done.** Open "Phone Window" from the Start menu.
 
-### In the window
+> [!TIP]
+> After a restart of the phone, only step 4 is needed again.
 
-Move the mouse to the top for the bar. `Ctrl` with `1` home, `2` app switcher, `3` search, `4` back, `L` lock, `P` privacy glass, `+` `-` `0` size. Right-click is home. Closing puts it in the taskbar and disconnects the phone; closing it there again ends the program.
+## Everyday use
 
-## Let Claude use it
+| To | Do this |
+|---|---|
+| Unlock | Move the mouse over the window and click the passcode or type it. It is used once and not saved |
+| Tap, drag | Use the mouse |
+| Scroll, turn pages | Mouse wheel, or two fingers on the touchpad |
+| Home screen | Right-click, or `Ctrl` + `1` |
+| App switcher | `Ctrl` + `2` |
+| Search | `Ctrl` + `3` |
+| Back | `Ctrl` + `4` |
+| Type | Click a text field and use the computer's keyboard. With a pinyin keyboard, `1` `2` `3` pick a suggestion |
+| Cover the picture | `Ctrl` + `P`: the phone keeps running behind frosted glass |
+| Change the size | Drag a corner of the frame, or `Ctrl` + `+` `-`. `Ctrl` + `0` is real size |
+| Lock, volume, silent | Move the mouse to the sides of the window, the buttons appear |
+| Pin or move the window | Move the mouse to the top, the frame appears. The pin keeps the window on top; drag the frame to move it |
+| Put it away | The red button puts it in the taskbar and disconnects the phone. Close it there once more to quit |
+
+The texts in the window are Chinese for now.
+
+## Let Claude use the phone
+
+If you installed with `-Skill`, it is ready. To add it later:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File install.ps1 -NoPackages -Skill
 ```
 
-This copies [the skill](skill/iphone-control/SKILL.md) to `~/.claude/skills/iphone-control`. Start a new Claude Code session and ask for something:
+Open Phone Window, unlock the phone, start a **new** Claude Code session and ask as you would ask a person:
 
-- "Open Settings on my phone and tell me which iOS version it has"
-- "Find the notes app and write a shopping list: milk, eggs"
-- "在手机上打开天气，看看明天下不下雨"
+| You say | Claude |
+|---|---|
+| "Open Settings on my phone and tell me which iOS version it has" | finds Settings, goes through the pages, tells you |
+| "Open Notes on my phone and write a shopping list: milk, eggs" | opens Notes, starts a new one, types |
+| "What is on my phone's screen right now?" | only looks |
 
-Claude looks at the picture, does one step, looks again. If you use Remote Control in the Claude app, you can even write to it from the phone itself.
+**You can stop it at any time: close the window and it cannot reach the phone any more.** While the phone is locked or an app uses the camera, it does nothing. The skill also tells it to ask before sending, paying, deleting or changing settings, and to stay away from passcodes.
 
-You can try the same commands yourself:
+Those "ask first" rules are instructions to Claude, not a technical lock, so watch it when something matters. The pictures it looks at become part of your conversation: do not leave things on the screen that it should not see.
+
+<details>
+<summary>Try the commands yourself</summary>
 
 ```powershell
 .\phone.cmd status
@@ -85,37 +112,60 @@ You can try the same commands yourself:
 .\phone.cmd look --grid
 ```
 
-**What keeps you in charge**
+```powershell
+.\phone.cmd tap 0.5 0.25
+```
 
-- It works only while the window is open. **Close the window and nothing can touch the phone.**
-- It refuses to do anything while the phone is locked, and it has no way to unlock it.
-- It stops while an app uses the camera.
-- The skill tells Claude to ask before sending, posting, paying, deleting or changing settings, never to enter passcodes, and not to do mass actions. These are instructions, not a technical lock: watch what it does, and approve commands one by one if you want to be sure.
-- Pictures that Claude looks at become part of your conversation with it. Do not leave private things on the screen that it should not see.
+Positions go from 0 to 1: `0 0` is the top left corner, `1 1` the bottom right. `look --grid` saves the screen with a grid, which helps to find a position. All commands: `.\phone.cmd --help`.
+
+</details>
+
+## When something does not work
+
+| What you see | What helps |
+|---|---|
+| 找不到手机 (phone not found) | Wake the phone and try again. Without the cable both must be on the same Wi-Fi; a phone that has been locked for long may not answer, then plug it in |
+| No connection after a restart of the phone | Do step 4 again |
+| 手机正在用相机 (the phone is using its camera) | iOS does not let a computer watch while an app takes pictures or films. It comes back by itself |
+| Voice messages do not record | Apps cannot use the microphone while the window is open. Put it away first |
+| The phone shows no keyboard | You were typing on the computer. Touch the phone's screen and it comes back |
+| Claude does not know about the phone | Start a new session, so that it reads the skill |
+| Nothing opens after moving the folder | Delete `.venv` in the folder and do step 2 again |
+
+Details are in `phone_window.log` and `phone_screen.log`. When you report a problem, add the lines around the error, and check first that they do not show your computer's name or address.
 
 ## Safety and privacy
 
-- The screen program listens on `127.0.0.1` only, and every request needs a random key that is made on your computer (`access-key.txt`). Programs running under your Windows account can read that file, as they can read your other files.
-- The logs say when it connected and what went wrong, never which keys were pressed or where you tapped.
-- No account, no cloud, no statistics. The installation downloads Python packages; step 3 downloads Apple's image and has Apple sign it for your phone.
-- While the window shows the phone, AssistiveTouch is switched on so that a pointer appears, and off again afterwards. If you use AssistiveTouch yourself, you will notice.
-- Developer Mode makes a phone a little less protected. Switch it off when you no longer use this.
-- Use it with your own phone. Many apps do not allow automation and may close accounts for it.
+- **It runs only on your computer.** No account, no cloud, no statistics. The screen program accepts requests from this computer only, and each one needs a random key made on it.
+- **It does not write down what you do.** The logs say when it connected and what went wrong, not which keys were pressed or where you tapped.
+- **What it changes on the phone:** AssistiveTouch is on while the window is used, to show a pointer, and off again afterwards. Developer Mode makes a phone a little less protected; switch it off when you no longer need it.
+- **Use it only with your own phone.** Many apps do not allow automation and may close accounts for it.
 
-## Limits
+## More
 
-- While an app films, iOS does not let a computer watch. The window then shows a few screenshots a second and comes back by itself. Apps that only use the microphone (voice messages) are not noticed: close the window for those.
-- Text in other languages cannot be typed directly by `phone.cmd type`. `phone.cmd clipboard` puts it on the phone's clipboard and you paste it.
-- An iOS update can break it, because it relies on Apple's developer services.
+<details>
+<summary>Optional extras</summary>
 
-### Optional extras
-
-- **Touch while the camera is on**: `powershell -ExecutionPolicy Bypass -File finger\build.ps1` builds a small program that acts as a Bluetooth mouse. The phone has to be paired with the computer in its Bluetooth settings.
+- **Your own lock page**: put a `wallpaper.jpg` in the folder.
+- **Open at sign-in**: `powershell -ExecutionPolicy Bypass -File install.ps1 -NoPackages -StartWithWindows`
+- **Touch while the camera is on**: `powershell -ExecutionPolicy Bypass -File finger\build.ps1` builds a small program that acts as a Bluetooth mouse. Pair the phone with the computer in its Bluetooth settings first.
 - **Smooth picture and sound while the camera is on**: unpack [AirPlayServer](https://github.com/xenos1337/AirPlayServer) so that `airplay\app\airplay2dll.dll` exists here, then choose "Phone Window" under Screen Mirroring in the phone's Control Center. The first iPhone that connects is remembered and is the only one let in; delete `airplay\allowed.json` to change it.
-- **Your own lock page**: put a `wallpaper.jpg` in this folder.
-- **Open at sign-in**: `install.ps1 -NoPackages -StartWithWindows`. **Remove everything**: `install.ps1 -Undo`, then delete the folder.
 
-## Files
+</details>
+
+<details>
+<summary>Uninstall</summary>
+
+```powershell
+powershell -ExecutionPolicy Bypass -File install.ps1 -Undo
+```
+
+Then delete the folder. Developer Mode can be switched off in the phone's settings.
+
+</details>
+
+<details>
+<summary>What the files are</summary>
 
 | | |
 |---|---|
@@ -127,8 +177,12 @@ You can try the same commands yourself:
 | `phone_airplay.py`, `finger/` | the optional extras |
 | `tests/` | checks for `phone.py`, without a phone |
 
+</details>
+
+**Limits for now**: the window speaks Chinese only; Claude can type only what is on a US keyboard, other text goes to the phone's clipboard and you paste it; an iOS update can break it.
+
 ## Licence and thanks
 
-GPL-3.0-or-later, because it builds on [pymobiledevice3](https://github.com/doronz88/pymobiledevice3), which does the hard part. See [LICENSE](LICENSE) and [THIRD_PARTY.md](THIRD_PARTY.md).
+GPL-3.0-or-later. The hard part is done by [pymobiledevice3](https://github.com/doronz88/pymobiledevice3); the other projects are listed in [THIRD_PARTY.md](THIRD_PARTY.md).
 
-Not made or supported by Apple or Anthropic. If you want a finished mirroring app with an installer, look at projects like [iPhoneMirror](https://github.com/RayrenSX/iPhoneMirror) or [Pane](https://github.com/teyboxv1/pane-iphone-mirror-windows); the point of this one is letting Claude work with the phone.
+Not connected with Apple or Anthropic. If you want a finished mirroring app with an installer, look at [iPhoneMirror](https://github.com/RayrenSX/iPhoneMirror) or [Pane](https://github.com/teyboxv1/pane-iphone-mirror-windows); the point of this one is letting Claude use the phone.
