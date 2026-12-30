@@ -1,0 +1,14 @@
+# made on your computer, may be private: never publish these
+access-key.txt
+last_wifi.json
+phone_window.json
+unlock_spots.json
+wallpaper.jpg
+look*.png
+*.log
+allowed.json
+airplay/
+# programs and packages
+.venv/
+__pycache__/
+phone_finger.exe

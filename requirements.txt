@@ -1,0 +1,5 @@
+# The versions this was made and tested with.
+pymobiledevice3==11.78.1
+av==19.1.0
+pillow==13.0.0
+pywin32==312
