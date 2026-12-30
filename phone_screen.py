@@ -1,9 +1,10 @@
 # The usual screen program (pymobiledevice3 ... display serve-web) plus one thing it cannot do itself:
 # a virtual mouse, so the phone shows a pointer where the computer's mouse is.
 #
-# iOS shows a pointer only while AssistiveTouch is on (Settings > Accessibility > Touch). It is switched on here
-# after the mouse is attached and off again when the window is done, so its grey floating button is not seen
-# if "Always Show Menu" is off on the phone (Settings > Accessibility > Touch > AssistiveTouch).
+# iOS shows a pointer only while AssistiveTouch is on (Settings > Accessibility > Touch), and AssistiveTouch brings a
+# grey floating button that stays on the phone when the connection breaks before it can be switched off. So POINTER is
+# False: no pointer on the phone, AssistiveTouch goes on only while an app films (touches need it then), and every new
+# connection first switches it off. If you use AssistiveTouch yourself, set KEEP_ASSISTIVE_TOUCH to True.
 #
 # POST /key {"pointer": [x, y]}   x and y from 0 to 1, on the upright screen. Everything else is unchanged.
 # POST /key {"pointer": "off"}    the window is done: ends the video on the phone too; answers with "pointer put away".
@@ -301,10 +302,14 @@ async def tell_battery(self):
 
 
 ScreenStreamServer._touch_on, ScreenStreamServer._touch_lock = False, None
+POINTER = False  # True: the computer's mouse is also seen on the phone, at the price of the grey button now and then
+KEEP_ASSISTIVE_TOUCH = False  # True: you use AssistiveTouch yourself, so it is never switched on or off here
 
 
 async def assistive_touch(self):
     """While the phone films, the window touches it as a Bluetooth mouse (phone_finger.exe); iOS wants AssistiveTouch on for that."""
+    if KEEP_ASSISTIVE_TOUCH:
+        return
     self._touch_lock = self._touch_lock or asyncio.Lock()
     async with self._touch_lock:  # one after the other, and what counts is what is wanted now
         try:
@@ -338,16 +343,17 @@ async def handle_key(self, body):
     if spot is None:
         return await handle_usages(self, body)
     if spot == "off":
-        if getattr(self, "_mouse_for", None) is not None or self._touch_on:
-            self._touch_on = False
-            await assistive_touch(self)
-            self._mouse_for, self._no_mouse_for = None, self._uhs
+        self._touch_on = False
+        await assistive_touch(self)  # always: it may still be on from a connection that broke
+        self._mouse_for, self._no_mouse_for = None, self._uhs
         try:  # say goodbye: the phone accepts touches only while it knows our video, an old one must not linger there
             await asyncio.wait_for(DisplayService.stop_all_streams(self._rsd), 3)
             print("video ended", flush=True)
         except Exception as exc:
             print("video not ended:", type(exc).__name__, flush=True)
         print("pointer put away", flush=True)
+        return 200, b"ok"
+    if not POINTER:
         return 200, b"ok"
     waiting = self._hid_queue._queue
     if waiting and waiting[0][0] == "/key" and b'"pointer"' in waiting[0][1]:
@@ -358,7 +364,8 @@ async def handle_key(self, body):
     try:
         if getattr(self, "_mouse_for", None) is not self._uhs:  # new connection: attach the mouse again
             self._mouse_id, self._mouse_for = await asyncio.wait_for(attach_mouse(self._uhs), 5), self._uhs
-            await asyncio.wait_for(self._rsd.set_assistive_touch(True), 5)
+            if not KEEP_ASSISTIVE_TOUCH:
+                await asyncio.wait_for(self._rsd.set_assistive_touch(True), 5)
             print("mouse attached", flush=True)
         await self._uhs.send_report(self._mouse_id, position(*spot))
         if not waiting:  # the phone shows a position only once the next one arrives: say the last one twice
@@ -383,6 +390,7 @@ async def eager_stream_start(self):
     print("picture started after %.1f s" % (time.time() - began), flush=True)
     self._sensors = asyncio.Event()
     self._minders = [asyncio.create_task(job(self, self._rsd)) for job in (watch_sensors, mind_sensors)]
+    self._tidy = asyncio.create_task(assistive_touch(self))  # a broken connection may have left the grey button there
 
 
 ScreenStreamServer._eager_stream_start = eager_stream_start

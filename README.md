@@ -129,6 +129,7 @@ Positions go from 0 to 1: `0 0` is the top left corner, `1 1` the bottom right. 
 | 手机正在用相机 (the phone is using its camera) | iOS does not let a computer watch while an app takes pictures or films. It comes back by itself |
 | Voice messages do not record | Apps cannot use the microphone while the window is open. Put it away first |
 | The phone shows no keyboard | You were typing on the computer. Touch the phone's screen and it comes back |
+| A grey round button stays on the phone | That is AssistiveTouch, left on when the connection broke while the camera was in use. Open the window once more and it goes away |
 | Claude does not know about the phone | Start a new session, so that it reads the skill |
 | Nothing opens after moving the folder | Delete `.venv` in the folder and do step 2 again |
 
@@ -138,7 +139,7 @@ Details are in `phone_window.log` and `phone_screen.log`. When you report a prob
 
 - **It runs only on your computer.** No account, no cloud, no statistics. The screen program accepts requests from this computer only, and each one needs a random key made on it.
 - **It does not write down what you do.** The logs say when it connected and what went wrong, not which keys were pressed or where you tapped.
-- **What it changes on the phone:** AssistiveTouch is on while the window is used, to show a pointer, and off again afterwards. Developer Mode makes a phone a little less protected; switch it off when you no longer need it.
+- **What it changes on the phone:** AssistiveTouch is switched off at every connection, and on only while an app uses the camera. If you rely on it yourself, set `KEEP_ASSISTIVE_TOUCH = True` in `phone_screen.py`. Developer Mode makes a phone a little less protected; switch it off when you no longer need it.
 - **Use it only with your own phone.** Many apps do not allow automation and may close accounts for it.
 
 ## More
